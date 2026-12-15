@@ -1,0 +1,102 @@
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { PrismaClient } from "../generated/prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { nextCookies } from "better-auth/next-js";
+
+const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL! });
+const prisma = new PrismaClient({ adapter });
+
+async function generateUniqueUsername(email: string) {
+  const base =
+    email
+      .split("@")[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, "")
+      .slice(0, 15) || "user";
+  let candidate = base;
+  while (await prisma.user.findUnique({ where: { username: candidate } })) {
+    candidate = `${base}${Math.floor(1000 + Math.random() * 9000)}`;
+  }
+  return candidate;
+}
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: false,
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 7, // 7 days
+  },
+  user: {
+    additionalFields: {
+      username: {
+        type: "string",
+        required: false,
+      },
+      bio: {
+        type: "string",
+        required: false,
+      },
+      avatar: {
+        type: "string",
+        required: false,
+      },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const username =
+            (user.username as string | undefined) ||
+            (await generateUniqueUsername(user.email));
+          return {
+            data: {
+              ...user,
+              username,
+              avatar: (user.avatar as string | undefined) ?? user.image,
+              image: null,
+            },
+          };
+        },
+      },
+    },
+    session: {
+      create: {
+        before: async (session) => {
+          const user = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { email: true, username: true, avatar: true, image: true },
+          });
+          if (user && (!user.username || !user.avatar)) {
+            await prisma.user.update({
+              where: { id: session.userId },
+              data: {
+                username:
+                  user.username || (await generateUniqueUsername(user.email)),
+                avatar: user.avatar ?? user.image,
+              },
+            });
+          }
+        },
+      },
+    },
+  },
+
+  plugins: [nextCookies()],
+});
+
+export type Session = typeof auth.$Infer.Session;
+export type SessionUser = typeof auth.$Infer.Session.user;

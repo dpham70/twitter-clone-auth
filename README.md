@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Twitter Clone
+
+A full-stack Twitter/X clone built with Next.js (App Router), Better Auth, Prisma, Neon PostgreSQL, and Cloudinary. Users can authenticate with email/password or Google OAuth, post tweets with images, interact through likes, retweets, replies, and follows, manage their profiles, and receive real-time unread notifications.
+
+## Features
+
+- **Authentication**: Email/password sign-up and sign-in plus Google OAuth powered by Better Auth with automatic unique username generation and 7-day cookie-based sessions.
+- **Home Feed & Infinite Scroll**: Paginated tweet feed with infinite scrolling, React Suspense streaming, and a composer supporting text and Cloudinary image uploads.
+- **Tweet Interactions**: Like/unlike tweets, retweet/undo retweets, and view tweet detail pages with threaded replies.
+- **User Profiles**: Dynamic profile pages (`/profile/[username]`) displaying follower/following counts, follow/unfollow toggle, tabbed views for Posts, Replies, Likes, and Retweets, and a profile editor modal (name, username, bio, avatar, and banner image).
+- **Notifications**: Activity feed (`/notifications`) for likes, retweets, replies, and follows with deduplication, a live unread count badge in the sidebar, and automatic mark-all-as-read when visiting the notifications page.
+- **Caching & Revalidation**: Uses Next.js `cacheComponents` (`"use cache"`, `cacheTag`, `cacheLife`, and `updateTag`) for cached feeds, tweet details, profiles, follow status, and notifications.
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router, Server Actions, Cache Components), React 19, TypeScript
+- **Authentication**: Better Auth (`better-auth`) with Email/Password and Google OAuth
+- **Database & ORM**: PostgreSQL (Neon) with Prisma 7 (`@prisma/client`, `@prisma/adapter-neon`)
+- **Styling & UI**: Tailwind CSS v4, shadcn/ui, Radix UI, Lucide React, React Icons, React Hot Toast
+- **Media Storage**: Cloudinary (`next-cloudinary`)
+
+## Folder Structure
+
+```text
+twitter-clone-auth/
+├── app/
+│   ├── api/auth/[...all]/     # Better Auth API route handler
+│   ├── notifications/         # Notifications feed page
+│   ├── profile/[username]/    # User profile page
+│   ├── sign-in/               # Sign-in page
+│   ├── sign-up/               # Sign-up page
+│   ├── tweet/[id]/            # Tweet detail and replies page
+│   ├── globals.css            # Global styles and Tailwind theme tokens
+│   ├── layout.tsx             # Root layout, fonts, and NotificationProvider
+│   ├── loading.tsx            # Global loading UI
+│   └── page.tsx               # Home feed page
+├── components/
+│   ├── notifications/         # Unread badge, context provider, and read observer
+│   ├── profile/               # Profile header, tabs, content, and edit modal
+│   ├── tweet/                 # Tweet composer, feed, suspense wrapper, and detail view
+│   ├── ui/                    # Reusable shadcn/ui primitives (button, dialog, avatar, etc.)
+│   ├── main-layout.tsx        # App shell layout with sidebar
+│   ├── sidebar.tsx            # Navigation sidebar and user menu
+│   └── tweet.tsx              # Tweet card component
+├── lib/
+│   ├── actions/               # Server Actions (tweets, profile, notifications)
+│   ├── auth/                  # Better Auth server config, client helper, and session actions
+│   ├── format-tweet-date.ts   # Relative date formatting helper
+│   ├── get-initials.ts        # Avatar fallback initials helper
+│   ├── prisma.ts              # Prisma client singleton with Neon adapter
+│   └── utils.ts               # Tailwind class-merging utility
+├── prisma/
+│   ├── migrations/            # Prisma SQL migrations
+│   ├── schema.prisma          # Database schema (User, Session, Account, Tweet, Like, Retweet, Follow, Notification)
+│   ├── seed.ts                # User seed script
+│   └── seed-tweets.ts         # Tweet seed script
+├── next.config.ts             # Next.js configuration (cacheComponents, Cloudinary image domains)
+├── prisma.config.ts           # Prisma CLI configuration
+└── package.json               # Dependencies and scripts
+```
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+Create a `.env` file in the project root with the following variables:
+
+```env
+DATABASE_URL="postgresql://..."
+BETTER_AUTH_SECRET="..."
+NEXT_PUBLIC_BASE_URL="http://localhost:3000"
+GOOGLE_CLIENT_ID="..."
+GOOGLE_CLIENT_SECRET="..."
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="..."
+```
+
+### 3. Set up the database
+
+Generate the Prisma client and run migrations:
+
+```bash
+npx prisma generate
+npx prisma migrate deploy
+```
+
+Optionally seed sample users and tweets:
+
+```bash
+npm run db:seed
+npm run db:seedtweets
+```
+
+### 4. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000) in your browser.

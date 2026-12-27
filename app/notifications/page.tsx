@@ -103,8 +103,8 @@ export default async function NotificationsPage() {
                       </AvatarFallback>
                     </Avatar>
 
-                    <div className="flex-1">
-                      <p className="text-sm">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm wrap-anywhere">
                         <Link
                           href={`/profile/${notification.actor.username}`}
                           className="font-semibold hover:underline"
@@ -126,7 +126,7 @@ export default async function NotificationsPage() {
                   </div>
 
                   {notification.tweet && (
-                    <div className="mt-3 ml-10">
+                    <div className="mt-3 md:ml-10">
                       <div className="bg-muted/50 rounded-lg p-3">
                         <div className="flex items-center space-x-2 mb-2">
                           <Avatar className="h-6 w-6">
@@ -139,15 +139,15 @@ export default async function NotificationsPage() {
                           </Avatar>
                           <Link
                             href={`/profile/${notification.tweet.author.username}`}
-                            className="text-sm font-semibold hover:underline"
+                            className="min-w-0 truncate text-sm font-semibold hover:underline"
                           >
                             {notification.tweet.author.name}
                           </Link>
-                          <span className="text-xs text-muted-foreground">
+                          <span className="min-w-0 truncate text-xs text-muted-foreground">
                             @{notification.tweet.author.username}
                           </span>
                         </div>
-                        <p className="text-sm text-muted-foreground line-clamp-3">
+                        <p className="text-sm text-muted-foreground line-clamp-3 wrap-anywhere">
                           {notification.tweet.content}
                         </p>
                       </div>

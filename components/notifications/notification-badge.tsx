@@ -6,10 +6,17 @@ import { Badge } from "../ui/badge";
 import { useEffect } from "react";
 import { getUnreadNotificationCount } from "@/lib/actions/notifications";
 
-export function NotificationBadge() {
+export function NotificationBadge({
+  loadCount = true,
+}: {
+  /** Turn off where another badge on the page already loads the count. */
+  loadCount?: boolean;
+}) {
   const { unreadCount, updateUnreadCount } = useNotifications();
 
   useEffect(() => {
+    if (!loadCount) return;
+
     async function fetchUnreadCount() {
       try {
         const result = await getUnreadNotificationCount();
@@ -22,7 +29,7 @@ export function NotificationBadge() {
     }
 
     fetchUnreadCount();
-  }, []);
+  }, [loadCount, updateUnreadCount]);
   return (
     <div className="relative">
       <Bell className="h-5 w-5" />

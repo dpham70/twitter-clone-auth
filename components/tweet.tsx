@@ -137,10 +137,10 @@ export default function Tweet({ tweet, currentUserId }: TweetProps) {
             <AvatarFallback> {getInitials(tweet.author.name)} </AvatarFallback>
           </Avatar>
 
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 min-w-0 space-y-2">
             <div className="flex items-center space-x-2">
               <button
-                className="font-semibold hover:underline cursor-pointer"
+                className="min-w-0 truncate font-semibold hover:underline cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   router.push(`/profile/${tweet.author.username}`);
@@ -149,7 +149,7 @@ export default function Tweet({ tweet, currentUserId }: TweetProps) {
                 {tweet.author.name}
               </button>
               <button
-                className="text-muted-foreground hover:underline cursor-pointer"
+                className="min-w-0 truncate text-muted-foreground hover:underline cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   router.push(`/profile/${tweet.author.username}`);
@@ -158,11 +158,11 @@ export default function Tweet({ tweet, currentUserId }: TweetProps) {
                 @{tweet.author.username}
               </button>
               <span className="text-muted-foreground">.</span>
-              <span className="text-muted-foreground">
+              <span className="shrink-0 text-muted-foreground">
                 {formatTimeAgo(new Date(tweet.createdAt))}
               </span>
             </div>
-            <p className="text-foreground whitespace-pre-wrap">
+            <p className="text-foreground whitespace-pre-wrap wrap-anywhere">
               {tweet.content}
             </p>
 
@@ -179,17 +179,20 @@ export default function Tweet({ tweet, currentUserId }: TweetProps) {
               </div>
             )}
 
-            <div className="flex items-center space-x-6 text-muted-foreground">
+            <div className="flex items-center justify-between -mx-2.5 md:mx-0 md:justify-start md:space-x-6 text-muted-foreground">
               <Button
                 variant={"ghost"}
+                aria-label="Reply"
                 onClick={handleReply}
-                className="flex items-center space-x-2 hover:text-primary"
+                className="flex items-center space-x-2 hover:text-primary pointer-coarse:h-11 pointer-coarse:min-w-11"
               >
                 <MessageCircle className="h-4 w-4" />
               </Button>
               <Button
                 variant={"ghost"}
-                className="flex items-center space-x-2 hover:text-green-500"
+                aria-label={`Retweet, ${retweetsCount}`}
+                aria-pressed={isRetweeted}
+                className="flex items-center space-x-2 hover:text-green-500 pointer-coarse:h-11 pointer-coarse:min-w-11"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleRetweet();
@@ -202,7 +205,9 @@ export default function Tweet({ tweet, currentUserId }: TweetProps) {
               </Button>
               <Button
                 variant={"ghost"}
-                className="flex items-center space-x-2 hover:text-red-500"
+                aria-label={`Like, ${likesCount}`}
+                aria-pressed={isLiked}
+                className="flex items-center space-x-2 hover:text-red-500 pointer-coarse:h-11 pointer-coarse:min-w-11"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleLike();
@@ -217,7 +222,8 @@ export default function Tweet({ tweet, currentUserId }: TweetProps) {
               </Button>
               <Button
                 variant={"ghost"}
-                className="flex items-center space-x-2 hover:text-primary"
+                aria-label="Share"
+                className="flex items-center space-x-2 hover:text-primary pointer-coarse:h-11 pointer-coarse:min-w-11"
               >
                 <Share className="h-4 w-4" />
               </Button>
@@ -227,7 +233,7 @@ export default function Tweet({ tweet, currentUserId }: TweetProps) {
       </div>
       {/* Reply Composer */}
       {showReplyComposer && (
-        <div className="p-4 border-b border-border">
+        <div className="md:p-4 border-b border-border">
           <TweetComposer
             placeholder="Tweet your reply..."
             onSubmit={handleCreateReply}

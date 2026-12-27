@@ -4,6 +4,8 @@ import { ArrowLeft, MessageCircle } from "lucide-react";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
 import Tweet from "../tweet";
+import { Suspense } from "react";
+import { MobileNav } from "../mobile-nav";
 
 interface TweetDetailProps {
   tweet: {
@@ -46,13 +48,13 @@ export default function TweetDetail({
 }: TweetDetailProps) {
   const router = useRouter();
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="flex items-center p-4 border-b border-border">
+    <div className="max-w-2xl mx-auto pb-mobile-nav">
+      <div className="flex items-center px-2 py-1 md:p-4 border-b border-border">
         <Button
           variant="ghost"
           size="sm"
           onClick={() => router.back()}
-          className="mr-4"
+          className="mr-4 pointer-coarse:h-11"
         >
           <ArrowLeft className="h-4 w-4" />
           <h1 className="text-xl font-bold">Tweet</h1>
@@ -77,6 +79,10 @@ export default function TweetDetail({
           </div>
         )}
       </div>
+
+      <Suspense fallback={null}>
+        <MobileNav loadUnreadCount />
+      </Suspense>
     </div>
   );
 }

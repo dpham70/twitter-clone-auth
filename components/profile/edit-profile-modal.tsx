@@ -120,7 +120,7 @@ export default function EditProfileModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
         </DialogHeader>
@@ -146,10 +146,11 @@ export default function EditProfileModal({
               ref={bannerInputRef}
             />
             <Button
+              aria-label="Change banner"
               onClick={() => bannerInputRef.current?.click()}
               variant={"ghost"}
               type="button"
-              className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-2 hover:bg-opacity-70"
+              className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-2 hover:bg-opacity-70 pointer-coarse:size-11"
             >
               <Camera className="w-4 h-4" />
             </Button>
@@ -173,10 +174,11 @@ export default function EditProfileModal({
                 ref={avatarInputRef}
               />
               <Button
+                aria-label="Change profile picture"
                 onClick={() => avatarInputRef.current?.click()}
                 variant={"ghost"}
                 type="button"
-                className="absolute bottom-0 left-0 bg-black bg-opacity-50 text-white rounded-full p-1 hover:bg-opacity-70"
+                className="absolute bottom-0 left-0 bg-black bg-opacity-50 text-white rounded-full p-1 hover:bg-opacity-70 pointer-coarse:size-11"
               >
                 <Camera className="w-3 h-3" />
               </Button>
@@ -232,10 +234,10 @@ export default function EditProfileModal({
           </div>
 
           <div className="flex justify-end space-x-3 pt-4">
-            <Button type="button" variant={"outline"} onClick={onClose}>
+            <Button type="button" variant={"outline"} className="pointer-coarse:h-11" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit">Save Changes</Button>
+            <Button type="submit" className="pointer-coarse:h-11">Save Changes</Button>
           </div>
         </form>
       </DialogContent>

@@ -127,7 +127,7 @@ export default function TweetComposer({
               <AvatarFallback> {getInitials(user.name ?? "")} </AvatarFallback>
             </Avatar>
           )}
-          <div className="flex-1 space-y-3">
+          <div className="flex-1 min-w-0 space-y-3">
             <Textarea
               placeholder={placeholder}
               value={content}
@@ -147,8 +147,9 @@ export default function TweetComposer({
                 />
                 <Button
                   type="button"
+                  aria-label="Remove image"
                   onClick={removeImage}
-                  className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-1 hover:bg-opacity-70"
+                  className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-1 hover:bg-opacity-70 pointer-coarse:size-11"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -168,15 +169,16 @@ export default function TweetComposer({
                   onClick={() =>
                     document.getElementById("image-upload")?.click()
                   }
+                  aria-label="Add image"
                   variant={"ghost"}
                   type="button"
-                  className="text-blue-500 hover:text-blue-600 p-2"
+                  className="text-blue-500 hover:text-blue-600 p-2 pointer-coarse:size-11"
                 >
                   <ImageIcon className="w-5 h-5" />
                 </Button>
               </div>
-              <div className="flex items-center space-x-3">
-                <span className="text-sm text-muted-foreground">
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <span className="text-sm tabular-nums text-muted-foreground">
                   {content.length}/280
                 </span>
 
@@ -184,7 +186,7 @@ export default function TweetComposer({
                   <Button
                     type="button"
                     variant="outline"
-                    className="rounded-full px-6"
+                    className="rounded-full px-4 sm:px-6 pointer-coarse:h-11"
                     onClick={onCancel}
                   >
                     Cancel
@@ -193,7 +195,7 @@ export default function TweetComposer({
 
                 <Button
                   type="submit"
-                  className="rounded-full px-6"
+                  className="rounded-full px-4 sm:px-6 pointer-coarse:h-11"
                   disabled={!content.trim() || content.length > 280}
                 >
                   {isLoading

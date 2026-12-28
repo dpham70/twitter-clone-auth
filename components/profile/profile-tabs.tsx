@@ -57,7 +57,7 @@ export default function ProfileTabs({
               key={key}
               className={`flex-1 min-w-0 rounded-none border-b-2 px-1 h-14 @xl:h-11 @xl:px-2.5 ${
                 isActive
-                  ? "border-b-4 border-black-400 text-primary"
+                  ? "border-b-4 border-b-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => onTabChange(tab.id)}

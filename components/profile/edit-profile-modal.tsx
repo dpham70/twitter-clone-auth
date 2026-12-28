@@ -150,7 +150,7 @@ export default function EditProfileModal({
               onClick={() => bannerInputRef.current?.click()}
               variant={"ghost"}
               type="button"
-              className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-2 hover:bg-opacity-70 pointer-coarse:size-11"
+              className="absolute top-2 right-2 bg-black/50 text-white hover:text-white rounded-full p-2 hover:bg-black/70 dark:hover:bg-black/70 pointer-coarse:size-11"
             >
               <Camera className="w-4 h-4" />
             </Button>
@@ -158,7 +158,7 @@ export default function EditProfileModal({
 
           <div className="flex items-center space-x-4 -mt-16 ml-4">
             <div className="relative">
-              <Avatar className="h-24 w-24 border-4 border-background">
+              <Avatar className="h-24 w-24 border-4 border-popover">
                 <AvatarImage src={avatar ?? undefined} />
                 <AvatarFallback className="text-xl">
                   {" "}
@@ -178,7 +178,7 @@ export default function EditProfileModal({
                 onClick={() => avatarInputRef.current?.click()}
                 variant={"ghost"}
                 type="button"
-                className="absolute bottom-0 left-0 bg-black bg-opacity-50 text-white rounded-full p-1 hover:bg-opacity-70 pointer-coarse:size-11"
+                className="absolute bottom-0 left-0 bg-black/50 text-white hover:text-white rounded-full p-1 hover:bg-black/70 dark:hover:bg-black/70 pointer-coarse:size-11"
               >
                 <Camera className="w-3 h-3" />
               </Button>

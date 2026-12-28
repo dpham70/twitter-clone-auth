@@ -4,6 +4,7 @@ import { signOut } from "@/lib/auth/auth-actions";
 import { cn } from "@/lib/utils";
 import { LogOut } from "lucide-react";
 import { ReactNode, useEffect, useRef, useState } from "react";
+import { ThemePicker } from "./theme-picker";
 import { Button } from "./ui/button";
 
 interface AccountMenuProps {
@@ -61,14 +62,16 @@ export function AccountMenu({
       {isOpen && (
         <div
           className={cn(
-            "absolute bottom-full mb-2 w-48 bg-background border border-border rounded-lg shadow-lg z-50",
+            "absolute bottom-full mb-2 w-56 bg-popover border border-border rounded-lg shadow-lg z-50",
             menuClassName,
           )}
         >
+          <ThemePicker />
+          <div className="border-t border-border" />
           <Button
             onClick={signOut}
             variant={"ghost"}
-            className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-muted/50 flex items-center space-x-2 pointer-coarse:h-12"
+            className="w-full px-4 py-2 text-left text-sm text-destructive hover:text-destructive hover:bg-muted/50 flex items-center space-x-2 pointer-coarse:h-12"
           >
             <LogOut />
             <span>Log Out</span>

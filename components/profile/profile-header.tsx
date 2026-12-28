@@ -97,7 +97,7 @@ export default function ProfileHeader({
           {isOwnProfile ? (
             <Button
               variant="outline"
-              className="mt-4 z-2 pointer-coarse:h-11"
+              className="mt-4 z-2 dark:bg-background dark:hover:bg-muted pointer-coarse:h-11"
               onClick={() => setIsEditModalOpen(true)}
             >
               <Edit className="h-4 w-4 mr-2" />
@@ -106,7 +106,9 @@ export default function ProfileHeader({
           ) : (
             <Button
               variant={isFollowingState ? "outline" : "default"}
-              className="mt-4 z-2 pointer-coarse:h-11"
+              className={`mt-4 z-2 pointer-coarse:h-11 ${
+                isFollowingState ? "dark:bg-background dark:hover:bg-muted" : ""
+              }`}
               onClick={handleFollow}
             >
               {isFollowingState ? " Unfollow" : "Follow"}

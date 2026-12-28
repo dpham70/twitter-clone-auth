@@ -74,16 +74,17 @@ export default function SignIn() {
 
         <CardContent>
           {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 rounded-md mb-4">
+            <div className="p-3 text-sm text-red-700 bg-red-50 dark:text-destructive dark:bg-destructive/10 rounded-md mb-4">
               {error}
             </div>
           )}
           <div className="space-y-3 mb-6">
             <Button
-              className="w-full h-12 bg-white border border-gray-300 text-black hover:bg-gray-50"
+              variant="outline"
+              className="w-full h-12"
               onClick={handleGoogleSignIn}
             >
-              <FaGoogle className="w-5 h-5 mr-2 text-black" />
+              <FaGoogle className="w-5 h-5 mr-2" />
               Sign in with Google
             </Button>
           </div>
@@ -93,7 +94,7 @@ export default function SignIn() {
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
+              <span className="bg-card px-2 text-muted-foreground">
                 or
               </span>
             </div>
@@ -132,7 +133,7 @@ export default function SignIn() {
 
             <Button
               type="submit"
-              className="w-full h-12 bg-primary text-primary-foreground hover:bg-gray-800"
+              className="w-full h-12"
               disabled={isLoading}
             >
               {isLoading ? "Signing in..." : "Sign In"}

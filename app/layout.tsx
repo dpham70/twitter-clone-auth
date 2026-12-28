@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { NotificationProvider } from "@/components/notifications/notification-context";
+import { ThemeSync } from "@/components/theme";
+import { themeScript } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -90,10 +92,28 @@ export default function RootLayout({
 }>) {
   return (
     // The font variables must be on <html>, where globals.css applies font-sans.
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    // themeScript may add .dark to <html> before React hydrates it.
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="antialiased">
         <NotificationProvider>{children}</NotificationProvider>
-        <Toaster position="top-right" />
+        <ThemeSync />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              background: "var(--popover)",
+              color: "var(--popover-foreground)",
+              border: "1px solid var(--border)",
+            },
+          }}
+        />
       </body>
     </html>
   );

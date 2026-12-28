@@ -9,6 +9,7 @@ A full-stack Twitter/X clone built with Next.js (App Router), Better Auth, Prism
 - **Tweet Interactions**: Like/unlike tweets, retweet/undo retweets, and view tweet detail pages with threaded replies.
 - **User Profiles**: Dynamic profile pages (`/profile/[username]`) displaying follower/following counts, follow/unfollow toggle, tabbed views for Posts, Replies, Likes, and Retweets, and a profile editor modal (name, username, bio, avatar, and banner image).
 - **Notifications**: Activity feed (`/notifications`) for likes, retweets, replies, and follows with deduplication, a live unread count badge in the sidebar, and automatic mark-all-as-read when visiting the notifications page.
+- **Dark Mode**: Follows the system setting by default, with a System / Light / Dark choice in the account menu that is saved per browser.
 - **Caching & Revalidation**: Uses Next.js `cacheComponents` (`"use cache"`, `cacheTag`, `cacheLife`, and `updateTag`) for cached feeds, tweet details, profiles, follow status, and notifications.
 
 ## Tech Stack

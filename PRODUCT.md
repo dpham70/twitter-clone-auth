@@ -37,10 +37,12 @@ A recognisable, openly labelled Twitter clone. It makes no claim to be a better 
 - Like, retweet, and reply, plus tweet detail pages with replies.
 - Profiles with a banner, avatar, bio, follow button, follower and following counts, and Posts, Replies, Likes, and Retweets tabs. Members can edit their own profile.
 - Notifications for likes, retweets, replies, and follows, with an unread count. Visiting the page marks them all as read.
+- Light and dark themes. The app follows the device setting unless the member picks Light or Dark in the account menu; the choice is saved in that browser only.
 
 **Required of future work**
 
 - The app must work on phones. Below 768px a bottom tab bar replaces the sidebar; the trends panel appears from 1024px. Keep new surfaces usable at 320px wide, with touch targets of at least 44px for primary controls.
+- New surfaces must work in both light and dark themes. Use the color tokens in `app/globals.css` rather than fixed colors.
 - Use Twitter's vocabulary: tweet, retweet, reply, like, follow. The UI currently mixes in "post" ("Posts" tab, "Posting...", "12.5K posts").
 
 **Present in the UI but not functional**

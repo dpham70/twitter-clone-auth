@@ -95,7 +95,7 @@ export default async function ProfilePage({
     return (
       <MainLayout>
         <div className="p-8 text-center">
-          <h1 className="text-2xl font-bold text-red-500">User not found</h1>
+          <h1 className="text-2xl font-bold text-destructive">User not found</h1>
           <p className="text-muted-foreground mt-2">
             The user you&apos;re looking for doesn&apos;t exist.
           </p>

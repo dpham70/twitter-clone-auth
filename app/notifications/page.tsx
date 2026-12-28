@@ -86,7 +86,7 @@ export default async function NotificationsPage() {
             <div
               key={key}
               className={`p-4 hover:bg-muted/50 transition-colors ${
-                !notification.read ? "bg-blue-50/50dark" : ""
+                !notification.read ? "bg-blue-50/50 dark:bg-blue-950/40" : ""
               }`}
             >
               <div className="flex items-start space-x-3">

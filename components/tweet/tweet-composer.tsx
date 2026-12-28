@@ -132,7 +132,7 @@ export default function TweetComposer({
               placeholder={placeholder}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="min-h-[100px] border-0 resize-none text-lg placeholder:text-muted-foreground focus-visible:ring-0"
+              className="min-h-[100px] border-0 dark:bg-transparent resize-none text-lg placeholder:text-muted-foreground focus-visible:ring-0"
               maxLength={280}
             />
 
@@ -149,7 +149,7 @@ export default function TweetComposer({
                   type="button"
                   aria-label="Remove image"
                   onClick={removeImage}
-                  className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-1 hover:bg-opacity-70 pointer-coarse:size-11"
+                  className="absolute top-2 right-2 bg-black/50 text-white hover:text-white rounded-full p-1 hover:bg-black/70 dark:hover:bg-black/70 pointer-coarse:size-11"
                 >
                   <X className="h-4 w-4" />
                 </Button>

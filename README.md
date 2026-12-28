@@ -19,6 +19,7 @@ A full-stack Twitter/X clone built with Next.js (App Router), Better Auth, Prism
 - **Database & ORM**: PostgreSQL (Neon) with Prisma 7 (`@prisma/client`, `@prisma/adapter-neon`)
 - **Styling & UI**: Tailwind CSS v4, shadcn/ui, Radix UI, Lucide React, React Icons, React Hot Toast
 - **Media Storage**: Cloudinary (`next-cloudinary`)
+- **Analytics**: Vercel Web Analytics (`@vercel/analytics`)
 
 ## Folder Structure
 

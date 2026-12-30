@@ -10,6 +10,9 @@ export const TWO_FACTOR_PLUGIN_ID = "twoFactor"
  *
  * Only the non-sensitive method names are stored, never a code, token, or the
  * two-factor cookie, which stays HTTP-only.
+ *
+ * Browsers that block storage throw as soon as `sessionStorage` is read, so
+ * every use, including a `typeof` check, belongs inside a `try`.
  */
 export const TWO_FACTOR_METHODS_STORAGE_KEY =
   "better-auth-ui.two-factor-methods"
@@ -37,8 +40,6 @@ export function parseTwoFactorMethods(methods?: unknown): TwoFactorMethod[] {
 
 /** Persist the enabled method names without blocking sign-in on storage errors. */
 export function storeTwoFactorMethods(methods?: unknown) {
-  if (typeof sessionStorage === "undefined") return
-
   try {
     sessionStorage.setItem(
       TWO_FACTOR_METHODS_STORAGE_KEY,
@@ -53,8 +54,6 @@ export function storeTwoFactorMethods(methods?: unknown) {
 export function readTwoFactorMethods(
   fallback: TwoFactorMethod[]
 ): TwoFactorMethod[] {
-  if (typeof sessionStorage === "undefined") return fallback
-
   try {
     const stored = sessionStorage.getItem(TWO_FACTOR_METHODS_STORAGE_KEY)
     if (!stored) return fallback
@@ -68,8 +67,6 @@ export function readTwoFactorMethods(
 
 /** Clear stored method hints after the challenge finishes or is abandoned. */
 export function clearTwoFactorMethods() {
-  if (typeof sessionStorage === "undefined") return
-
   try {
     sessionStorage.removeItem(TWO_FACTOR_METHODS_STORAGE_KEY)
   } catch {

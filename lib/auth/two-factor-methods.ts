@@ -45,22 +45,24 @@ export function storeTwoFactorMethods(methods?: unknown) {
       JSON.stringify(parseTwoFactorMethods(methods))
     )
   } catch {
-    // The challenge falls back to every method when storage is unavailable.
+    // The challenge falls back to the configured methods without storage.
   }
 }
 
-/** Read the stored methods, falling back to every supported challenge. */
-export function readTwoFactorMethods(): TwoFactorMethod[] {
-  if (typeof sessionStorage === "undefined") return TWO_FACTOR_METHODS
+/** Read the stored methods, falling back to those the server supports. */
+export function readTwoFactorMethods(
+  fallback: TwoFactorMethod[]
+): TwoFactorMethod[] {
+  if (typeof sessionStorage === "undefined") return fallback
 
   try {
     const stored = sessionStorage.getItem(TWO_FACTOR_METHODS_STORAGE_KEY)
-    if (!stored) return TWO_FACTOR_METHODS
+    if (!stored) return fallback
 
     const methods = parseTwoFactorMethods(JSON.parse(stored))
-    return methods.length > 0 ? methods : TWO_FACTOR_METHODS
+    return methods.length > 0 ? methods : fallback
   } catch {
-    return TWO_FACTOR_METHODS
+    return fallback
   }
 }
 

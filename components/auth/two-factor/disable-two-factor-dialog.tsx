@@ -16,7 +16,7 @@ import {
   AlertDialogMedia,
   AlertDialogTitle
 } from "@/components/ui/alert-dialog"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import { useTwoFactorPasswordRequirement } from "@/lib/auth/use-two-factor-password"
@@ -25,6 +25,7 @@ import { useAuthForm } from "../auth-form"
 export type DisableTwoFactorDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 /**
@@ -35,7 +36,8 @@ export type DisableTwoFactorDialogProps = {
  */
 export function DisableTwoFactorDialog({
   open,
-  onOpenChange
+  onOpenChange,
+  onCloseAutoFocus
 }: DisableTwoFactorDialogProps) {
   const { authClient, localization } = useAuth<TwoFactorAuthClient>()
   const { localization: twoFactorLocalization } = useAuthPlugin(twoFactorPlugin)
@@ -46,7 +48,7 @@ export function DisableTwoFactorDialog({
     useDisableTwoFactor(authClient, {
       onSuccess: () => {
         toast.success(twoFactorLocalization.twoFactorDisabled)
-        onOpenChange(false)
+        handleOpenChange(false)
       }
     })
 
@@ -58,9 +60,23 @@ export function DisableTwoFactorDialog({
       disableTwoFactor(requiresPassword ? { password: value.password } : {})
   })
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    onOpenChange(nextOpen)
+    if (!nextOpen) form.reset()
+  }
+
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto">
+    <AlertDialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        // Keep the result of a running request visible.
+        if (!isDisabling) handleOpenChange(nextOpen)
+      }}
+    >
+      <AlertDialogContent
+        className="w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <form.AppForm>
           <form.AuthFormRoot className="flex flex-col gap-6">
             <AlertDialogHeader>
@@ -102,11 +118,13 @@ export function DisableTwoFactorDialog({
                       }}
                     />
 
-                    <FieldError />
+                    <field.AuthFormFieldError />
                   </Field>
                 )}
               </form.AppField>
             )}
+
+            <form.AuthFormServerError />
 
             <AlertDialogFooter>
               <AlertDialogCancel className="pointer-coarse:h-11" disabled={isPending}>

@@ -26,7 +26,11 @@ const basePaths = { auth: "" };
 function toLocalPath(to: string) {
   try {
     const url = new URL(to, window.location.origin);
-    if (url.origin === window.location.origin) {
+    // A path like "//example.com" would be read as another site.
+    if (
+      url.origin === window.location.origin &&
+      !url.pathname.startsWith("//")
+    ) {
       return url.pathname + url.search + url.hash;
     }
   } catch {

@@ -50,6 +50,8 @@ type ChallengeMethod = TwoFactorMethod | "backup"
 
 export type TwoFactorChallengeProps = {
   className?: string
+  /** Whether the server can send codes by email. */
+  canEmailCodes: boolean
 }
 
 /**
@@ -61,8 +63,12 @@ export type TwoFactorChallengeProps = {
  * session, after which the original `redirectTo` is resumed.
  *
  * @param className - Additional CSS classes applied to the card.
+ * @param canEmailCodes - Whether the server can send codes by email.
  */
-export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
+export function TwoFactorChallenge({
+  className,
+  canEmailCodes
+}: TwoFactorChallengeProps) {
   const {
     authClient,
     basePaths,
@@ -83,10 +89,12 @@ export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
   const queryClient = useQueryClient()
   const isHydrated = useIsHydrated()
 
-  const methods = useMemo<TwoFactorMethod[]>(
-    () => (isHydrated ? readTwoFactorMethods() : ["totp", "otp"]),
-    [isHydrated]
-  )
+  const methods = useMemo<TwoFactorMethod[]>(() => {
+    const configured: TwoFactorMethod[] = canEmailCodes
+      ? ["totp", "otp"]
+      : ["totp"]
+    return isHydrated ? readTwoFactorMethods(configured) : configured
+  }, [isHydrated, canEmailCodes])
   const [chosenMethod, setMethod] = useState<ChallengeMethod | null>(null)
   const method = chosenMethod ?? methods[0] ?? "totp"
   const [otpRequested, setOtpRequested] = useState(false)

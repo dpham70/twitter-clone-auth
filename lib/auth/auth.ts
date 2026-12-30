@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "../generated/prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
 import { canSendEmail, sendTwoFactorCode } from "../email";
@@ -22,6 +23,10 @@ async function generateUniqueUsername(email: string) {
   }
   return candidate;
 }
+
+// Better Auth hides sendOTP errors from the caller, so remember which requests
+// failed and report them in the after hook.
+const failedCodeRequests = new WeakSet<Request>();
 
 export const auth = betterAuth({
   // Shown as the account name in authenticator apps.
@@ -99,12 +104,31 @@ export const auth = betterAuth({
     },
   },
 
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.request && failedCodeRequests.has(ctx.request)) {
+        throw new APIError("BAD_GATEWAY", {
+          code: "CODE_NOT_SENT",
+          message:
+            "We couldn't email your code. Try again or use another method.",
+        });
+      }
+    }),
+  },
+
   plugins: [
     twoFactor({
       otpOptions: {
         // Without sendOTP, sign-in doesn't offer emailed codes.
         sendOTP: canSendEmail
-          ? ({ user, otp }) => sendTwoFactorCode(user.email, otp)
+          ? async ({ user, otp }, ctx) => {
+              try {
+                await sendTwoFactorCode(user.email, otp);
+              } catch (error) {
+                if (ctx?.request) failedCodeRequests.add(ctx.request);
+                throw error; // Better Auth logs it.
+              }
+            }
           : undefined,
         storeOTP: "encrypted",
       },

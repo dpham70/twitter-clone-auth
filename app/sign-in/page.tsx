@@ -51,7 +51,10 @@ export default function SignIn() {
     setIsLoading(true);
     setError("");
 
-    const { data, error } = await authClient.signIn.email(formData);
+    const { data, error } = await authClient.signIn
+      .email(formData)
+      // Rejects when the server can't be reached.
+      .catch(() => ({ data: null, error: { status: 0 } }));
 
     if (error) {
       setError(

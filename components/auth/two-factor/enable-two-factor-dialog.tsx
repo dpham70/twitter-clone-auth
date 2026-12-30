@@ -27,7 +27,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
   InputGroup,
@@ -47,6 +47,7 @@ type EnrollmentStep = "password" | "verify" | "backupCodes"
 export type EnableTwoFactorDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 /**
@@ -60,7 +61,8 @@ export type EnableTwoFactorDialogProps = {
  */
 export function EnableTwoFactorDialog({
   open,
-  onOpenChange
+  onOpenChange,
+  onCloseAutoFocus
 }: EnableTwoFactorDialogProps) {
   const { authClient, localization } = useAuth<TwoFactorAuthClient>()
   const {
@@ -144,7 +146,8 @@ export function EnableTwoFactorDialog({
     }
   )
 
-  const isPending = isEnabling || isVerifying || isResolvingPasswordRequirement
+  const isSubmitting = isEnabling || isVerifying
+  const isPending = isSubmitting || isResolvingPasswordRequirement
 
   const form = useAuthForm({
     defaultValues: { code: "", password: "" },
@@ -194,8 +197,18 @@ export function EnableTwoFactorDialog({
         : twoFactorLocalization.enableTwoFactor
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        // Closing mid-request would discard the backup codes.
+        if (!isSubmitting) handleOpenChange(nextOpen)
+      }}
+    >
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        showCloseButton={!isSubmitting}
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <form.AppForm>
           <form.AuthFormRoot className="flex flex-col gap-6">
             <DialogHeader>
@@ -280,7 +293,7 @@ export function EnableTwoFactorDialog({
                           }}
                         />
 
-                        <FieldError />
+                        <field.AuthFormFieldError />
                       </Field>
                     )}
                   </form.AppField>

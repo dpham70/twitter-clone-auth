@@ -17,7 +17,7 @@ import {
   AlertDialogMedia,
   AlertDialogTitle
 } from "@/components/ui/alert-dialog"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import { useTwoFactorPasswordRequirement } from "@/lib/auth/use-two-factor-password"
@@ -27,6 +27,7 @@ import { BackupCodes } from "./backup-codes"
 export type RegenerateBackupCodesDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 /**
@@ -40,7 +41,8 @@ export type RegenerateBackupCodesDialogProps = {
  */
 export function RegenerateBackupCodesDialog({
   open,
-  onOpenChange
+  onOpenChange,
+  onCloseAutoFocus
 }: RegenerateBackupCodesDialogProps) {
   const { authClient, localization } = useAuth<TwoFactorAuthClient>()
   const { localization: twoFactorLocalization } = useAuthPlugin(twoFactorPlugin)
@@ -87,8 +89,17 @@ export function RegenerateBackupCodesDialog({
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className="w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto">
+    <AlertDialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        // A late response could replace newer codes.
+        if (!isGenerating) handleOpenChange(nextOpen)
+      }}
+    >
+      <AlertDialogContent
+        className="w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <form.AppForm>
           <form.AuthFormRoot className="flex flex-col gap-6">
             <AlertDialogHeader>
@@ -138,12 +149,14 @@ export function RegenerateBackupCodesDialog({
                         }}
                       />
 
-                      <FieldError />
+                      <field.AuthFormFieldError />
                     </Field>
                   )}
                 </form.AppField>
               )
             )}
+
+            <form.AuthFormServerError />
 
             <AlertDialogFooter>
               {codes.length === 0 && (

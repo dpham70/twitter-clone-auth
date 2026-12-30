@@ -2,7 +2,7 @@
 
 import { useAuth, useAuthPlugin, useSession } from "@better-auth-ui/react"
 import { ShieldCheck } from "lucide-react"
-import { useState } from "react"
+import { type MouseEvent, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -51,10 +51,30 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
   const [disableOpen, setDisableOpen] = useState(false)
   const [regenerateOpen, setRegenerateOpen] = useState(false)
 
+  // The dialogs open from state, so focus has to be sent back by hand.
+  const launcherRef = useRef<HTMLButtonElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  const rememberLauncher = (event: MouseEvent<HTMLButtonElement>) => {
+    launcherRef.current = event.currentTarget
+  }
+
+  const restoreFocus = (event: Event) => {
+    event.preventDefault()
+    // The launcher is gone once two-factor has been turned on or off.
+    const launcher = launcherRef.current
+    const target = launcher?.isConnected ? launcher : headingRef.current
+    target?.focus()
+  }
+
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-sm font-semibold outline-none"
+        >
           {twoFactorLocalization.twoFactor}
         </h2>
 
@@ -63,7 +83,8 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
             className="shrink-0 pointer-coarse:h-11"
             size="sm"
             variant="destructive"
-            onClick={() => {
+            onClick={(event) => {
+              rememberLauncher(event)
               setDisableOpen(true)
             }}
           >
@@ -91,7 +112,8 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
                 <Button
                   className="pointer-coarse:h-11"
                   size="sm"
-                  onClick={() => {
+                  onClick={(event) => {
+                    rememberLauncher(event)
                     setEnableOpen(true)
                   }}
                 >
@@ -121,7 +143,8 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
                 className="self-start pointer-coarse:h-11"
                 size="sm"
                 variant="outline"
-                onClick={() => {
+                onClick={(event) => {
+                  rememberLauncher(event)
                   setRegenerateOpen(true)
                 }}
               >
@@ -132,14 +155,20 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
         </Card>
       )}
 
-      <EnableTwoFactorDialog open={enableOpen} onOpenChange={setEnableOpen} />
+      <EnableTwoFactorDialog
+        open={enableOpen}
+        onOpenChange={setEnableOpen}
+        onCloseAutoFocus={restoreFocus}
+      />
       <DisableTwoFactorDialog
         open={disableOpen}
         onOpenChange={setDisableOpen}
+        onCloseAutoFocus={restoreFocus}
       />
       <RegenerateBackupCodesDialog
         open={regenerateOpen}
         onOpenChange={setRegenerateOpen}
+        onCloseAutoFocus={restoreFocus}
       />
     </div>
   )

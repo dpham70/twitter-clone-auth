@@ -3,6 +3,8 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "../generated/prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { nextCookies } from "better-auth/next-js";
+import { twoFactor } from "better-auth/plugins";
+import { canSendEmail, sendTwoFactorCode } from "../email";
 
 const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
@@ -22,6 +24,8 @@ async function generateUniqueUsername(email: string) {
 }
 
 export const auth = betterAuth({
+  // Shown as the account name in authenticator apps.
+  appName: "Twitter Clone",
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -95,7 +99,18 @@ export const auth = betterAuth({
     },
   },
 
-  plugins: [nextCookies()],
+  plugins: [
+    twoFactor({
+      otpOptions: {
+        // Without sendOTP, sign-in doesn't offer emailed codes.
+        sendOTP: canSendEmail
+          ? ({ user, otp }) => sendTwoFactorCode(user.email, otp)
+          : undefined,
+        storeOTP: "encrypted",
+      },
+    }),
+    nextCookies(), // must stay last
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;

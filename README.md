@@ -5,6 +5,7 @@ A full-stack Twitter/X clone built with Next.js (App Router), Better Auth, Prism
 ## Features
 
 - **Authentication**: Email/password sign-up and sign-in plus Google OAuth powered by Better Auth with automatic unique username generation and 7-day cookie-based sessions.
+- **Two-Factor Authentication**: Opt in from `/settings/security` with an authenticator app and backup codes. Password sign-in then asks for a second code, which can also be emailed. Google sign-in skips this step.
 - **Home Feed & Infinite Scroll**: Paginated tweet feed with infinite scrolling, React Suspense streaming, and a composer supporting text and Cloudinary image uploads.
 - **Tweet Interactions**: Like/unlike tweets, retweet/undo retweets, and view tweet detail pages with threaded replies.
 - **User Profiles**: Dynamic profile pages (`/profile/[username]`) displaying follower/following counts, follow/unfollow toggle, tabbed views for Posts, Replies, Likes, and Retweets, and a profile editor modal (name, username, bio, avatar, and banner image).
@@ -17,6 +18,8 @@ A full-stack Twitter/X clone built with Next.js (App Router), Better Auth, Prism
 - **Framework**: Next.js 16 (App Router, Server Actions, Cache Components), React 19, TypeScript
 - **Authentication**: Better Auth (`better-auth`) with Email/Password and Google OAuth
 - **Database & ORM**: PostgreSQL (Neon) with Prisma 7 (`@prisma/client`, `@prisma/adapter-neon`)
+- **Two-factor UI**: Better Auth UI (`@better-auth-ui/react`), installed as shadcn components
+- **Email**: Resend (`resend`) for emailed sign-in codes
 - **Styling & UI**: Tailwind CSS v4, shadcn/ui, Radix UI, Lucide React, React Icons, React Hot Toast
 - **Media Storage**: Cloudinary (`next-cloudinary`)
 - **Analytics**: Vercel Web Analytics (`@vercel/analytics`)
@@ -29,14 +32,17 @@ twitter-clone-auth/
 │   ├── api/auth/[...all]/     # Better Auth API route handler
 │   ├── notifications/         # Notifications feed page
 │   ├── profile/[username]/    # User profile page
+│   ├── settings/security/     # Two-factor settings page
 │   ├── sign-in/               # Sign-in page
 │   ├── sign-up/               # Sign-up page
 │   ├── tweet/[id]/            # Tweet detail and replies page
+│   ├── two-factor/            # Second step of password sign-in
 │   ├── globals.css            # Global styles and Tailwind theme tokens
 │   ├── layout.tsx             # Root layout, fonts, and NotificationProvider
 │   ├── loading.tsx            # Global loading UI
 │   └── page.tsx               # Home feed page
 ├── components/
+│   ├── auth/                  # Better Auth UI two-factor components and provider
 │   ├── notifications/         # Unread badge, context provider, and read observer
 │   ├── profile/               # Profile header, tabs, content, and edit modal
 │   ├── tweet/                 # Tweet composer, feed, suspense wrapper, and detail view
@@ -47,13 +53,14 @@ twitter-clone-auth/
 ├── lib/
 │   ├── actions/               # Server Actions (tweets, profile, notifications)
 │   ├── auth/                  # Better Auth server config, client helper, and session actions
+│   ├── email.ts               # Sends sign-in codes through Resend
 │   ├── format-tweet-date.ts   # Relative date formatting helper
 │   ├── get-initials.ts        # Avatar fallback initials helper
 │   ├── prisma.ts              # Prisma client singleton with Neon adapter
 │   └── utils.ts               # Tailwind class-merging utility
 ├── prisma/
 │   ├── migrations/            # Prisma SQL migrations
-│   ├── schema.prisma          # Database schema (User, Session, Account, Tweet, Like, Retweet, Follow, Notification)
+│   ├── schema.prisma          # Database schema (User, Session, Account, TwoFactor, Tweet, Like, Retweet, Follow, Notification)
 │   ├── seed.ts                # User seed script
 │   └── seed-tweets.ts         # Tweet seed script
 ├── next.config.ts             # Next.js configuration (cacheComponents, Cloudinary image domains)
@@ -62,6 +69,8 @@ twitter-clone-auth/
 ```
 
 ## Getting Started
+
+Use Node 20.19+, 22.12+ or 24+, which Prisma 7 requires.
 
 ### 1. Install dependencies
 
@@ -80,7 +89,12 @@ NEXT_PUBLIC_BASE_URL="http://localhost:3000"
 GOOGLE_CLIENT_ID="..."
 GOOGLE_CLIENT_SECRET="..."
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="..."
+# Optional: emailed sign-in codes
+RESEND_API_KEY="..."
+EMAIL_FROM="Twitter Clone <no-reply@your-domain.com>"
 ```
+
+`EMAIL_FROM` must use a domain verified in Resend. Without both email variables, the emailed code option is hidden and two-factor still works with an authenticator app and backup codes.
 
 ### 3. Set up the database
 
@@ -90,6 +104,8 @@ Generate the Prisma client and run migrations:
 npx prisma generate
 npx prisma migrate deploy
 ```
+
+Run `npx prisma migrate deploy` against the production database before deploying a version that adds a migration. Sign-in fails if the two-factor migration is missing.
 
 Optionally seed sample users and tweets:
 

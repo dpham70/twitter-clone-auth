@@ -7,6 +7,7 @@ import { KeyRound } from "lucide-react"
 import { useState } from "react"
 import { toast } from "react-hot-toast"
 
+import { PasswordInput } from "@/components/password-input"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -18,7 +19,6 @@ import {
   AlertDialogTitle
 } from "@/components/ui/alert-dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import { useTwoFactorPasswordRequirement } from "@/lib/auth/use-two-factor-password"
 import { useAuthForm } from "../auth-form"
@@ -134,10 +134,9 @@ export function RegenerateBackupCodesDialog({
                         {localization.auth.password}
                       </FieldLabel>
 
-                      <Input
+                      <PasswordInput
                         id="regenerate-backup-codes-password"
                         name={field.name}
-                        type="password"
                         autoComplete="current-password"
                         required
                         placeholder={localization.auth.passwordPlaceholder}

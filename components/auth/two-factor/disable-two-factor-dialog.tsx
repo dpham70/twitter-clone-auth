@@ -6,6 +6,7 @@ import { useDisableTwoFactor } from "@better-auth-ui/react/plugins/two-factor"
 import { ShieldAlert } from "lucide-react"
 import { toast } from "react-hot-toast"
 
+import { PasswordInput } from "@/components/password-input"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,7 +18,6 @@ import {
   AlertDialogTitle
 } from "@/components/ui/alert-dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import { useTwoFactorPasswordRequirement } from "@/lib/auth/use-two-factor-password"
 import { useAuthForm } from "../auth-form"
@@ -103,10 +103,9 @@ export function DisableTwoFactorDialog({
                       {localization.auth.password}
                     </FieldLabel>
 
-                    <Input
+                    <PasswordInput
                       id="disable-two-factor-password"
                       name={field.name}
-                      type="password"
                       autoComplete="current-password"
                       required
                       placeholder={localization.auth.passwordPlaceholder}

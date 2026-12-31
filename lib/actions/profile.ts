@@ -16,6 +16,12 @@ export async function getCachedUserProfile(username: string) {
       where: {
         username: username,
       },
+      // This is sent to the browser of anyone who views the profile.
+      omit: {
+        email: true,
+        emailVerified: true,
+        twoFactorEnabled: true,
+      },
       include: {
         _count: {
           select: {

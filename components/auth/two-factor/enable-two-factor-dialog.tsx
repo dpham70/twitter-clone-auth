@@ -17,6 +17,7 @@ import {
 import { Check, Copy, Mail, ShieldCheck, Smartphone } from "lucide-react"
 import { useMemo, useState } from "react"
 import { toast } from "react-hot-toast"
+import { PasswordInput } from "@/components/password-input"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
@@ -28,7 +29,6 @@ import {
   DialogTitle
 } from "@/components/ui/dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import {
   InputGroup,
   InputGroupAddon,
@@ -278,10 +278,9 @@ export function EnableTwoFactorDialog({
                           {localization.auth.password}
                         </FieldLabel>
 
-                        <Input
+                        <PasswordInput
                           id="two-factor-password"
                           name={field.name}
-                          type="password"
                           autoComplete="current-password"
                           required
                           placeholder={localization.auth.passwordPlaceholder}

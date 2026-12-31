@@ -10,14 +10,12 @@ import {
   createFormHookContexts
 } from "@tanstack/react-form"
 import {
-  type ChangeEvent,
   type ComponentProps,
   type SubmitEvent,
   type ReactNode,
   useRef
 } from "react"
 
-import { PasswordInput } from "@/components/password-input"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -213,35 +211,29 @@ function AuthFormTextField({
   description,
   id,
   label,
-  type,
   ...props
 }: AuthFormTextFieldProps) {
   const field = useFieldContext<string>()
   const form = useFormContext()
   const isInvalid = isAuthFormFieldInvalid(field.state.meta)
   const inputId = id ?? field.name
-  const inputProps = {
-    ...props,
-    "aria-busy": field.state.meta.isValidating || undefined,
-    "aria-invalid": isInvalid,
-    id: inputId,
-    name: field.name,
-    onBlur: field.handleBlur,
-    onChange: (event: ChangeEvent<HTMLInputElement>) => {
-      clearAuthFormFieldServerError(form, field.name)
-      field.handleChange(event.target.value)
-    },
-    value: field.state.value
-  }
 
   return (
     <Field data-invalid={isInvalid}>
       <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
-      {type === "password" ? (
-        <PasswordInput {...inputProps} />
-      ) : (
-        <Input {...inputProps} type={type} />
-      )}
+      <Input
+        {...props}
+        aria-busy={field.state.meta.isValidating || undefined}
+        aria-invalid={isInvalid}
+        id={inputId}
+        name={field.name}
+        onBlur={field.handleBlur}
+        onChange={(event) => {
+          clearAuthFormFieldServerError(form, field.name)
+          field.handleChange(event.target.value)
+        }}
+        value={field.state.value}
+      />
       {description ? <FieldDescription>{description}</FieldDescription> : null}
       <AuthFormFieldError />
     </Field>

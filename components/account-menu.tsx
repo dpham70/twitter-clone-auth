@@ -2,7 +2,8 @@
 
 import { signOut } from "@/lib/auth/auth-actions";
 import { cn } from "@/lib/utils";
-import { LogOut } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { ThemePicker } from "./theme-picker";
 import { Button } from "./ui/button";
@@ -68,6 +69,16 @@ export function AccountMenu({
         >
           <ThemePicker />
           <div className="border-t border-border" />
+          <Button
+            asChild
+            variant={"ghost"}
+            className="w-full px-4 py-2 text-left text-sm hover:bg-muted/50 flex items-center space-x-2 pointer-coarse:h-12"
+          >
+            <Link href="/settings/security" onClick={() => setIsOpen(false)}>
+              <ShieldCheck />
+              <span>Security</span>
+            </Link>
+          </Button>
           <Button
             onClick={signOut}
             variant={"ghost"}

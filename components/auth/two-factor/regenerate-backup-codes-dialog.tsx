@@ -1,0 +1,182 @@
+"use client"
+
+import type { TwoFactorAuthClient } from "@better-auth-ui/core/plugins/two-factor"
+import { useAuth, useAuthPlugin } from "@better-auth-ui/react"
+import { useGenerateBackupCodes } from "@better-auth-ui/react/plugins/two-factor"
+import { KeyRound } from "lucide-react"
+import { useState } from "react"
+import { toast } from "react-hot-toast"
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle
+} from "@/components/ui/alert-dialog"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
+import { useTwoFactorPasswordRequirement } from "@/lib/auth/use-two-factor-password"
+import { useAuthForm } from "../auth-form"
+import { BackupCodes } from "./backup-codes"
+
+export type RegenerateBackupCodesDialogProps = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onCloseAutoFocus?: (event: Event) => void
+}
+
+/**
+ * Replace the existing backup codes with a fresh set.
+ *
+ * The new codes are shown once, in component state only — closing the dialog
+ * is the point of no return, which is why the copy button sits right there.
+ *
+ * @param open - Whether the dialog is open.
+ * @param onOpenChange - Called when the dialog requests an open state change.
+ */
+export function RegenerateBackupCodesDialog({
+  open,
+  onOpenChange,
+  onCloseAutoFocus
+}: RegenerateBackupCodesDialogProps) {
+  const { authClient, localization } = useAuth<TwoFactorAuthClient>()
+  const { localization: twoFactorLocalization } = useAuthPlugin(twoFactorPlugin)
+  const { isPending: isResolvingPasswordRequirement, requiresPassword } =
+    useTwoFactorPasswordRequirement()
+
+  const [codes, setCodes] = useState<string[]>([])
+
+  const {
+    mutateAsync: generateBackupCodes,
+    isPending: isGenerating,
+    reset: resetGeneration
+  } = useGenerateBackupCodes(authClient, {
+    onSuccess: (data) => {
+      setCodes(data.backupCodes)
+      toast.success(twoFactorLocalization.backupCodesRegenerated)
+    }
+  })
+
+  const isPending = isGenerating || isResolvingPasswordRequirement
+
+  const form = useAuthForm({
+    defaultValues: { password: "" },
+    onSubmit: async ({ value }) => {
+      if (codes.length > 0) {
+        handleOpenChange(false)
+        return
+      }
+      await generateBackupCodes(
+        requiresPassword ? { password: value.password } : {}
+      )
+    }
+  })
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    onOpenChange(nextOpen)
+
+    if (!nextOpen) {
+      setCodes([])
+      form.reset()
+      // Clears the resolved backup codes from the mutation cache.
+      resetGeneration()
+    }
+  }
+
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        // A late response could replace newer codes.
+        if (!isGenerating) handleOpenChange(nextOpen)
+      }}
+    >
+      <AlertDialogContent
+        className="w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
+        <form.AppForm>
+          <form.AuthFormRoot className="flex flex-col gap-6">
+            <AlertDialogHeader>
+              <AlertDialogMedia>
+                <KeyRound />
+              </AlertDialogMedia>
+
+              <AlertDialogTitle>
+                {twoFactorLocalization.backupCodes}
+              </AlertDialogTitle>
+
+              {/* BackupCodes shows its own description next to the codes. */}
+              <AlertDialogDescription
+                className={codes.length > 0 ? "sr-only" : undefined}
+              >
+                {codes.length > 0
+                  ? twoFactorLocalization.backupCodesRegenerated
+                  : requiresPassword
+                    ? twoFactorLocalization.passwordConfirmation
+                    : twoFactorLocalization.backupCodesDescription}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            {codes.length > 0 ? (
+              <BackupCodes codes={codes} />
+            ) : (
+              requiresPassword && (
+                <form.AppField name="password">
+                  {(field) => (
+                    <Field>
+                      <FieldLabel htmlFor="regenerate-backup-codes-password">
+                        {localization.auth.password}
+                      </FieldLabel>
+
+                      <Input
+                        id="regenerate-backup-codes-password"
+                        name={field.name}
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        placeholder={localization.auth.passwordPlaceholder}
+                        disabled={isPending}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(event) => {
+                          field.handleChange(event.target.value)
+                        }}
+                      />
+
+                      <field.AuthFormFieldError />
+                    </Field>
+                  )}
+                </form.AppField>
+              )
+            )}
+
+            <form.AuthFormServerError />
+
+            <AlertDialogFooter>
+              {codes.length === 0 && (
+                <AlertDialogCancel className="pointer-coarse:h-11" disabled={isPending}>
+                  {localization.settings.cancel}
+                </AlertDialogCancel>
+              )}
+
+              <form.AuthFormSubmitButton
+                isPending={isPending}
+                disabled={isPending}
+              >
+                {codes.length > 0
+                  ? twoFactorLocalization.done
+                  : twoFactorLocalization.regenerateBackupCodes}
+              </form.AuthFormSubmitButton>
+            </AlertDialogFooter>
+          </form.AuthFormRoot>
+        </form.AppForm>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}

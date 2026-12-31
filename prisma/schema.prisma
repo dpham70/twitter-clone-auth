@@ -23,6 +23,8 @@ model User {
   username      String?   @unique
   bio           String?
   avatar        String?
+  twoFactorEnabled Boolean @default(false)
+  twoFactors    TwoFactor[]
   sessions      Session[]
   accounts      Account[]
   tweets        Tweet[]
@@ -84,6 +86,21 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@index([secret])
+  @@index([userId])
+  @@map("twoFactor")
 }
 
 model Tweet {

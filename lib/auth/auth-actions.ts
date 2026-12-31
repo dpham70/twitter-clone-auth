@@ -4,19 +4,6 @@ import { redirect } from "next/navigation";
 import { auth } from "./auth";
 import { headers } from "next/headers";
 
-export async function signInWithEmail(email: string, password: string) {
-  const result = await auth.api.signInEmail({
-    body: {
-      email,
-      password,
-    },
-  });
-
-  if (result.user) {
-    redirect("/");
-  }
-}
-
 export async function signUpWithEmail(
   email: string,
   password: string,

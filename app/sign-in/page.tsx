@@ -9,19 +9,34 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { signInWithEmail } from "@/lib/auth/auth-actions";
 import { authClient } from "@/lib/auth/auth-client";
+import {
+  isTwoFactorRedirect,
+  storeTwoFactorMethods,
+} from "@/lib/auth/two-factor-methods";
 import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLayoutEffect, useState } from "react";
 
 export default function SignIn() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Next.js keeps this page's state when it is hidden (cacheComponents), so
+  // without this the password would still be here after signing out.
+  useLayoutEffect(() => {
+    return () => {
+      setFormData((prev) => ({ ...prev, password: "" }));
+      setIsLoading(false);
+      setError("");
+    };
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
@@ -36,13 +51,31 @@ export default function SignIn() {
     setIsLoading(true);
     setError("");
 
-    try {
-      await signInWithEmail(formData.email, formData.password);
-    } catch (err) {
-      setError("An error occured. Please try again.");
-    } finally {
+    const { data, error } = await authClient.signIn
+      .email(formData)
+      // Rejects when the server can't be reached.
+      .catch(() => ({ data: null, error: { status: 0 } }));
+
+    if (error) {
+      setError(
+        error.status === 401
+          ? "Incorrect email or password."
+          : error.status === 429
+            ? "Too many attempts. Please wait a moment and try again."
+            : "An error occurred. Please try again.",
+      );
       setIsLoading(false);
+      return;
     }
+
+    if (isTwoFactorRedirect(data)) {
+      storeTwoFactorMethods(data.twoFactorMethods);
+      router.push("/two-factor");
+      return;
+    }
+
+    router.push("/");
+    router.refresh();
   };
 
   const handleGoogleSignIn = async () => {
